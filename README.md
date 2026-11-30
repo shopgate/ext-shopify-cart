@@ -70,7 +70,8 @@ Things to keep in mind:
   on right before opening the checkout, not only when they change
 - the attributes are read, merged and written back, so concurrent calls for the same cart may overwrite each other;
   don't call the pipeline in parallel
-- Shopify passes attributes with keys starting with an underscore to the checkout, but doesn't show them there
+- Shopify treats keys starting with a double underscore (`__`) as private: themes can't read them via Liquid or the
+  Ajax API (`/cart.js`); Shopify doesn't document whether the Storefront API, which this extension uses, returns them
 
 ## Changelog
 

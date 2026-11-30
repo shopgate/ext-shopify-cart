@@ -304,7 +304,8 @@ paths:
         Cart attributes are kept when the guest cart is merged into the customer cart on log-in; if both carts have the
         same key, the value of the customer cart is kept.
 
-        _Note: Shopify passes attributes with keys starting with an underscore to the checkout, but doesn't show them there._
+        _Note: Shopify treats keys starting with a double underscore (`__`) as private: themes can't read them via Liquid
+        or the Ajax API. Shopify doesn't document whether the Storefront API, which this extension uses, returns them._
       parameters:
         - $ref: '#/parameters/cartAttributesParam'
       responses:
@@ -491,7 +492,7 @@ definitions:
         $ref: '#/definitions/CartFlags'
       attributes:
         type: array
-        description: 'Custom attributes of the Shopify cart, including private ones (keys starting with an underscore).'
+        description: 'Custom attributes of the Shopify cart, as returned by the Shopify Storefront API.'
         items:
           $ref: '#/definitions/CartAttribute'
   CartAttribute:
