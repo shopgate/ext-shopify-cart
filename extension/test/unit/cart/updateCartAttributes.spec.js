@@ -74,6 +74,18 @@ describe('updateCartAttributes', () => {
     assert.deepStrictEqual(removeUnknown, expected)
   })
 
+  it('should return the cart attributes as returned by Shopify, including null values, if nothing changes', async () => {
+    const withNull = await updateCartAttributes(context, buildInput(
+      [{ key: 'customer_type', value: 'b2b' }],
+      { attributes: [{ key: 'customer_type', value: 'b2b' }, { key: 'empty', value: null }] }
+    ))
+    const withoutAttributes = await updateCartAttributes(context, buildInput([], { attributes: null }))
+
+    sinon.assert.notCalled(storefrontApi.updateCartAttributes)
+    assert.deepStrictEqual(withNull, { attributes: [{ key: 'customer_type', value: 'b2b' }, { key: 'empty', value: null }] })
+    assert.deepStrictEqual(withoutAttributes, { attributes: [] })
+  })
+
   it('should handle carts without attributes', async () => {
     const result = await updateCartAttributes(context, buildInput([{ key: 'customer_type', value: 'b2c' }], { attributes: null }))
 
