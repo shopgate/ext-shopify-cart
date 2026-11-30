@@ -46,7 +46,7 @@ module.exports = async (context, { sgxsMeta, shopifyCartId, shopifyCart, attribu
   const currentAttributes = normalizeAttributes(shopifyCart.attributes)
   const mergedAttributes = mergeAttributes(currentAttributes, attributes)
 
-  if (attributesEqual(currentAttributes, mergedAttributes)) return { attributes: currentAttributes }
+  if (attributesEqual(currentAttributes, mergedAttributes)) return { attributes: shopifyCart.attributes || [] }
 
   const storefrontApi = ApiFactory.buildStorefrontApi(context, sgxsMeta)
 
