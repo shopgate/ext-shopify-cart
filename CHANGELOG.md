@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 ### Fixed
-- product names and options in the cart are know shown in the app's configured language rather than the Shopify shop's default
+- product names and options in the cart are now shown in the app's configured language rather than the Shopify shop's default
 
 ## [4.2.0] - 2026-11-30
 ### Added
