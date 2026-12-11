@@ -20,7 +20,7 @@
 
 /**
  * @typedef LocaleContext
- * @property {string} languageCode Shopify LanguageCode, e.g. EN
+ * @property {string} languageCode Shopify LanguageCode, e.g. EN or PT_BR
  * @property {string?} countryCode Shopify CountryCode, e.g. GB
  */
 

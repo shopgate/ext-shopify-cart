@@ -1,3 +1,5 @@
+const LANGUAGE_CODES = require('./languageCodes')
+
 /**
  * @param {ExtensionConfig} config
  */
@@ -16,20 +18,23 @@ function getCountryCode (config) {
 }
 
 /**
- * Splits the locale code of the shop (e.g. en-gb) into the language and country codes Shopify expects.
+ * Maps the locale code of the shop (e.g. en-gb) to the language and country codes Shopify expects.
+ *
+ * Shopify has separate language codes for some regions (PT_BR, PT_PT, ZH_CN and ZH_TW), which are preferred over the
+ * code of the base language.
  *
  * The country is needed as well, because Shopify only returns languages that are enabled for the market of the country
  * and falls back to the primary language otherwise.
  *
  * @param {ExtensionConfig} config
- * @returns {LocaleContext|null} null if the locale code contains no usable language
+ * @returns {LocaleContext|null} null if the locale code contains no language supported by Shopify
  */
 function getLocaleContext (config) {
-  const [languageCode, countryCode] = (config.localeCode || '').trim().toUpperCase().split(/[-_]/)
-  const isTwoLetterCode = code => /^[A-Z]{2}$/.test(code || '')
+  const [language, region] = (config.localeCode || '').trim().toUpperCase().split(/[-_]/)
+  const languageCode = [`${language}_${region}`, language].find(code => LANGUAGE_CODES.includes(code))
 
-  if (!isTwoLetterCode(languageCode)) return null
-  return { languageCode, countryCode: isTwoLetterCode(countryCode) ? countryCode : null }
+  if (!languageCode) return null
+  return { languageCode, countryCode: /^[A-Z]{2}$/.test(region || '') ? region : null }
 }
 
 module.exports = {
