@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+### Fixed
+- product names and options in the cart shown in the primary language of the Shopify shop instead of the language of the Shopgate shop
 
 ## [4.2.0] - 2026-11-30
 ### Added

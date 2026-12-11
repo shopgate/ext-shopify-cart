@@ -19,6 +19,12 @@
  */
 
 /**
+ * @typedef LocaleContext
+ * @property {string} languageCode Shopify LanguageCode, e.g. EN
+ * @property {string?} countryCode Shopify CountryCode, e.g. GB
+ */
+
+/**
  * @typedef SDKContextMeta
  * @property {string} deviceId
  * @property {string} appId

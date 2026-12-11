@@ -1,5 +1,26 @@
-module.exports = `
-query getCart($cartId: ID!) {
+/**
+ * @param {LocaleContext?} localeContext Adds an @inContext directive if set, so Shopify returns translated texts. It does
+ *   not affect currency or prices; those are determined by the country of the cart's buyer identity.
+ * @returns {string}
+ */
+module.exports = (localeContext = null) => {
+  const { languageCode, countryCode } = localeContext || {}
+
+  const variables = ['$cartId: ID!']
+  const contextArguments = []
+  if (languageCode) {
+    variables.push('$languageCode: LanguageCode')
+    contextArguments.push('language: $languageCode')
+  }
+  if (countryCode) {
+    variables.push('$countryCode: CountryCode')
+    contextArguments.push('country: $countryCode')
+  }
+
+  const directive = contextArguments.length ? `@inContext(${contextArguments.join(', ')}) ` : ''
+
+  return `
+query getCart(${variables.join(', ')}) ${directive}{
   cart(id: $cartId) {
     id
     checkoutUrl
@@ -115,3 +136,4 @@ query getCart($cartId: ID!) {
   }
 }
 `
+}
