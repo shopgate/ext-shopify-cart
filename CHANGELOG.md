@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+### Fixed
+- product names and options in the cart are know shown in the app's configured language rather than the Shopify shop's default
 
 ## [4.2.0] - 2026-11-30
 ### Added

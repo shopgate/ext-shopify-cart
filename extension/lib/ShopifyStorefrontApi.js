@@ -11,12 +11,14 @@ class ShopifyStorefrontApi {
    * @param {SDKContextLog} logger A generic logger instance, e.g. current step context's .log property.
    * @param {string?} apiVersion
    * @param {string?} countryCode ISO 3166-1 alpha-2 code set on the cart's buyer identity; determines cart currency
+   * @param {LocaleContext?} localeContext language and country to get cart texts for; null for the shop's primary language
    */
-  constructor (shopUrl, buyerIp, headlessStorefrontAccessToken, logger, apiVersion = '2026-01', countryCode = null) {
+  constructor (shopUrl, buyerIp, headlessStorefrontAccessToken, logger, apiVersion = '2026-01', countryCode = null, localeContext = null) {
     this.apiUrl = new URL(`/api/${apiVersion}/graphql.json`, shopUrl).toString()
     this.buyerIp = buyerIp
     this.countryCode = countryCode
     this.headlessStorefrontAccessToken = headlessStorefrontAccessToken
+    this.localeContext = localeContext
     this.logger = logger
 
     if (!buyerIp) logger.warn('No buyer IP passed')
@@ -65,7 +67,10 @@ class ShopifyStorefrontApi {
    * @returns {Promise<ShopifyCart|null>} null if the cart was not found
    */
   async getCart (cartId) {
-    const shopifyCartResult = await this._request(queries.getCart, { cartId })
+    const shopifyCartResult = await this._request(
+      queries.getCart(this.localeContext),
+      this._buildGetCartVariables(cartId)
+    )
 
     const shopifyCart = ((shopifyCartResult || {}).data || {}).cart
 
@@ -76,6 +81,8 @@ class ShopifyStorefrontApi {
       this.logger.error({ response: JSON.stringify(shopifyCartResult) }, 'Error fetching Shopify cart')
       throw new Error('Error loading cart contents')
     }
+
+    if (this.localeContext) await this._restoreDefaultTitles(shopifyCart)
 
     return this._convertShopifyAmountsToNumbers(shopifyCart)
   }
@@ -144,6 +151,58 @@ class ShopifyStorefrontApi {
 
     this.logger.error({ response: JSON.stringify(response) }, 'Error updating cart attributes')
     throw new Error('Error updating cart attributes')
+  }
+
+  /**
+   * @param {string} cartId
+   * @returns {Object}
+   * @private
+   */
+  _buildGetCartVariables (cartId) {
+    const { languageCode, countryCode } = this.localeContext || {}
+
+    const variables = { cartId }
+    if (languageCode) variables.languageCode = languageCode
+    if (countryCode) variables.countryCode = countryCode
+
+    return variables
+  }
+
+  /**
+   * Products without variants have a single option with the single value "Default Title", which is how they are told
+   * apart from variant products. Shopify translates that value, too, making them look like variant products. This puts
+   * the original options back for those products, modifying the cart passed.
+   *
+   * @param {ShopifyCart} shopifyCart
+   * @private
+   */
+  async _restoreDefaultTitles (shopifyCart) {
+    const isSingleValue = options => options.length === 1 && options[0].optionValues.length === 1
+    const isDefaultTitle = options => isSingleValue(options) && options[0].optionValues[0].name === 'Default Title'
+
+    const lines = shopifyCart.lines.edges.map(edge => edge.node).filter(({ merchandise: { product } }) => (
+      isSingleValue(product.options) && !isDefaultTitle(product.options)
+    ))
+    if (lines.length === 0) return
+
+    let originalCart
+    try {
+      const response = await this._request(queries.getCartLineOptions, { cartId: shopifyCart.id })
+      originalCart = ((response || {}).data || {}).cart
+      if (!originalCart) throw new Error(`Unexpected response: ${JSON.stringify(response)}`)
+    } catch (err) {
+      // the cart is still usable, so don't fail because of this
+      this.logger.error({ errorMessage: err.message, statusCode: err.statusCode, code: err.code }, 'Error fetching untranslated cart line options')
+      return
+    }
+
+    for (const { node: { id, merchandise } } of originalCart.lines.edges) {
+      const line = lines.find(line => line.id === id)
+      if (!line || !isDefaultTitle(merchandise.product.options)) continue
+
+      line.merchandise.selectedOptions = merchandise.selectedOptions
+      line.merchandise.product.options = merchandise.product.options
+    }
   }
 
   /**
