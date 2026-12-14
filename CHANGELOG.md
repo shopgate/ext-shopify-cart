@@ -5,6 +5,8 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+
+## [4.2.1] - 2026-12-14
 ### Fixed
 - product names and options in the cart are now shown in the app's configured language rather than the Shopify shop's default
 
@@ -236,7 +238,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 ### Added
 - logging request duration and other info when requesting the Shopify API
 
-[Unreleased]: https://github.com/shopgate/ext-shopify-cart/compare/v4.2.0...HEAD
+[Unreleased]: https://github.com/shopgate/ext-shopify-cart/compare/v4.2.1...HEAD
+[4.2.1]: https://github.com/shopgate/ext-shopify-cart/compare/v4.2.0...v4.2.1
 [4.2.0]: https://github.com/shopgate/ext-shopify-cart/compare/v4.1.0...v4.2.0
 [4.1.0]: https://github.com/shopgate/ext-shopify-cart/compare/v4.0.2...v4.1.0
 [4.0.2]: https://github.com/shopgate/ext-shopify-cart/compare/v4.0.1...v4.0.2
